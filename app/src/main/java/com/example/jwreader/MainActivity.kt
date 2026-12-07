@@ -85,11 +85,11 @@ class MainActivity : ComponentActivity() {
     val tint = MaterialTheme.colorScheme.surface
     Surface(
         modifier = modifier, shape = shape, color = Color.Transparent,
-        border = BorderStroke(1.dp, Brush.linearGradient(listOf(Color.White.copy(.75f), Color.White.copy(.08f), Color.White.copy(.35f)))),
-        onClick = onClick ?: {}, enabled = onClick != null
+        border = BorderStroke(1.dp, Brush.linearGradient(listOf(Color.White.copy(.75f), Color.White.copy(.08f), Color.White.copy(.35f))))
     ) {
         Column(
-            Modifier.background(Brush.verticalGradient(listOf(tint.copy(.62f), tint.copy(.28f))))
+            Modifier.then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+                .background(Brush.verticalGradient(listOf(tint.copy(.62f), tint.copy(.28f))))
                 .padding(horizontal = 20.dp, vertical = 16.dp), content = content
         )
     }
@@ -155,7 +155,7 @@ class MainActivity : ComponentActivity() {
                 Text(vm.docTitle, style = MaterialTheme.typography.titleMedium, maxLines = 1)
             }
         }
-        AndroidView(Modifier.fillMaxSize(), factory = { ctx ->
+        AndroidView(modifier = Modifier.fillMaxSize(), factory = { ctx ->
             WebView(ctx).apply {
                 setBackgroundColor(android.graphics.Color.TRANSPARENT)
                 settings.javaScriptEnabled = false

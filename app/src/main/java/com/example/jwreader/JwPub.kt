@@ -62,13 +62,12 @@ class Pub private constructor(
             inner.delete()
             val dbFile = dir.listFiles { f -> f.extension == "db" }?.firstOrNull() ?: error("No database inside")
             return SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { d ->
-                val card: String; val title: String
-                d.rawQuery("SELECT * FROM Publication LIMIT 1", null).use { c ->
+                val (card, title) = d.rawQuery("SELECT * FROM Publication LIMIT 1", null).use { c ->
                     c.moveToFirst()
-                    fun s(n: String) = c.getColumnIndex(n).let { if (it >= 0) c.getString(it) ?: "" else "" }
+                    fun s(n: String): String { val i = c.getColumnIndex(n); return if (i >= 0) (c.getString(i) ?: "") else "" }
                     val issue = s("IssueTagNumber").toLongOrNull() ?: 0L
-                    card = "${s("MepsLanguageIndex")}_${s("Symbol")}_${s("Year")}" + if (issue != 0L) "_$issue" else ""
-                    title = s("Title").ifBlank { s("Symbol") }
+                    val cd = "${s("MepsLanguageIndex")}_${s("Symbol")}_${s("Year")}" + if (issue != 0L) "_$issue" else ""
+                    Pair(cd, s("Title").ifBlank { s("Symbol") })
                 }
                 val h = MessageDigest.getInstance("SHA-256").digest(card.toByteArray())
                 val k = ByteArray(32) { (h[it].toInt() xor XOR[it].toInt()).toByte() }
